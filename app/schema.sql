@@ -18,3 +18,13 @@ CREATE TABLE IF NOT EXISTS routes (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (project_id, path)
 );
+
+-- Keep only the latest check for each route.
+CREATE TABLE IF NOT EXISTS route_checks (
+    route_id INTEGER PRIMARY KEY REFERENCES routes(id) ON DELETE CASCADE,
+    outcome TEXT NOT NULL CHECK (outcome IN ('pass', 'wrong_status', 'slow', 'timeout', 'network_error')),
+    http_status INTEGER,
+    response_ms INTEGER NOT NULL CHECK (response_ms >= 0),
+    checked_at TEXT NOT NULL,
+    message TEXT NOT NULL
+);
