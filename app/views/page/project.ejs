@@ -36,14 +36,35 @@
 		<% } else { %>
 			<div class="table-responsive">
 				<table class="table table-striped">
-					<thead><tr><th>GET route</th><th>Expected status</th><th>Maximum time</th><th>Latest result</th></tr></thead>
+					<thead><tr><th>GET route</th><th>Expected status</th><th>Maximum time</th><th>Latest result</th><th>Check</th></tr></thead>
 					<tbody>
 						<% routes.forEach(function (route) { %>
 							<tr>
 								<td><%= route.path %></td>
 								<td><%= route.expectedStatus %></td>
 								<td><%= route.maxResponseMs %> ms</td>
-								<td>Not checked yet</td>
+								<td>
+									<% if (!route.outcome) { %>
+										Not checked yet
+									<% } else { %>
+										<strong class="<%= route.outcome === 'pass' ? 'text-success' : 'text-danger' %>">
+											<%= {
+												pass: 'Pass', wrong_status: 'Wrong status', slow: 'Slow response',
+												timeout: 'Timeout', network_error: 'Network error'
+											}[route.outcome] %>
+										</strong>
+										<div><%= route.message %></div>
+										<small class="text-muted">
+											<% if (route.httpStatus !== null) { %>HTTP <%= route.httpStatus %> · <% } %>
+											<%= route.responseMs %> ms · <%= route.checkedAt %>
+										</small>
+									<% } %>
+								</td>
+								<td>
+									<form action="/projects/<%= project.id %>/routes/<%= route.id %>/check" method="post">
+										<button type="submit" class="btn btn-outline-primary btn-sm">Run check</button>
+									</form>
+								</td>
 							</tr>
 						<% }); %>
 					</tbody>

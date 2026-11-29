@@ -1,5 +1,7 @@
 # Project 2: Endpoint Monitor
 
+[![Node.js CI](https://github.com/universityofwestgeorgia/COMP4420-PROJECT2-FALL2026/actions/workflows/node.js.yml/badge.svg?branch=dev)](https://github.com/universityofwestgeorgia/COMP4420-PROJECT2-FALL2026/actions/workflows/node.js.yml)
+
 ## Purpose
 
 Build a small Node.js web application that checks whether selected pages and API routes on the student's own sites respond as expected. The project replaces the original Container Deck concept with the new monitoring idea discussed with the instructor.
@@ -31,3 +33,15 @@ For the class demonstration, use only public routes on the student's own sites a
 - A stopped or unreachable site reports a connection error or timeout.
 - A route slower than its configured threshold reports a failure.
 - Saved projects and routes remain after restarting the app.
+
+## Run locally
+
+Use Node.js 20. From the repository root:
+
+```sh
+cd app
+npm ci
+npm start
+```
+
+Open `http://localhost:8080`, add a project with its base URL, then add GET route paths on its detail page. Select **Run check** beside a route to record its latest HTTP status, response time, and result. A response above the configured time limit is marked slow; the request is aborted five seconds after that limit if it still has not responded. Projects, routes, and latest results are stored in `app/data/monitor.db`, which is ignored by Git.

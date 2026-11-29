@@ -7,9 +7,22 @@ const { validateRoute, RouteValidationError } = require('./route-validation');
 const listProjectsQuery = 'SELECT id, name, base_url AS baseUrl, created_at AS createdAt FROM projects ORDER BY id DESC';
 const getProjectQuery = 'SELECT id, name, base_url AS baseUrl, created_at AS createdAt FROM projects WHERE id = ?';
 const insertProjectQuery = 'INSERT INTO projects (name, base_url) VALUES (?, ?)';
-const listRoutesQuery = 'SELECT id, project_id AS projectId, path, expected_status AS expectedStatus, max_response_ms AS maxResponseMs, created_at AS createdAt FROM routes WHERE project_id = ? ORDER BY id';
+const routeColumns = 'routes.id, routes.project_id AS projectId, routes.path, routes.expected_status AS expectedStatus, ' +
+	'routes.max_response_ms AS maxResponseMs, routes.created_at AS createdAt, ' +
+	'route_checks.outcome, route_checks.http_status AS httpStatus, route_checks.response_ms AS responseMs, ' +
+	'route_checks.checked_at AS checkedAt, route_checks.message';
+const routeTables = ' FROM routes LEFT JOIN route_checks ON route_checks.route_id = routes.id';
+const listRoutesQuery = 'SELECT ' + routeColumns + routeTables + ' WHERE routes.project_id = ? ORDER BY routes.id';
 const insertRouteQuery = 'INSERT INTO routes (project_id, path, expected_status, max_response_ms) VALUES (?, ?, ?, ?)';
-const getRouteQuery = 'SELECT id, project_id AS projectId, path, expected_status AS expectedStatus, max_response_ms AS maxResponseMs, created_at AS createdAt FROM routes WHERE id = ?';
+const getRouteQuery = 'SELECT ' + routeColumns + routeTables + ' WHERE routes.project_id = ? AND routes.id = ?';
+const saveCheckQuery = `INSERT INTO route_checks (route_id, outcome, http_status, response_ms, checked_at, message)
+	VALUES (?, ?, ?, ?, ?, ?)
+	ON CONFLICT(route_id) DO UPDATE SET
+		outcome = excluded.outcome,
+		http_status = excluded.http_status,
+		response_ms = excluded.response_ms,
+		checked_at = excluded.checked_at,
+		message = excluded.message`;
 
 /**
  * Opens the project database and creates its schema if necessary.
@@ -73,6 +86,18 @@ async function openProjectStore(databasePath = path.join(__dirname, 'data', 'mon
 		});
 	}
 
+	/** Returns a route only when it belongs to the requested project. */
+	function getRoute(projectIdentifier, routeIdentifier) {
+		const projectId = Number(projectIdentifier);
+		const routeId = Number(routeIdentifier);
+		if (!Number.isSafeInteger(projectId) || projectId < 1 ||
+			!Number.isSafeInteger(routeId) || routeId < 1) return Promise.resolve(null);
+		return new Promise((resolve, reject) => {
+			db.get(getRouteQuery, [projectId, routeId],
+				(error, row) => error ? reject(error) : resolve(row || null));
+		});
+	}
+
 	/** Validates and saves a GET route under an existing project. */
 	async function addRoute(projectIdentifier, input) {
 		const project = await getProject(projectIdentifier);
@@ -87,9 +112,19 @@ async function openProjectStore(databasePath = path.join(__dirname, 'data', 'mon
 					else resolve(this.lastID);
 				});
 		});
-		return new Promise((resolve, reject) => {
-			db.get(getRouteQuery, [id], (error, row) => error ? reject(error) : resolve(row));
+		return getRoute(project.id, id);
+	}
+
+	/** Replaces the latest check result for one route in a project. */
+	async function saveRouteResult(projectIdentifier, routeIdentifier, result) {
+		const route = await getRoute(projectIdentifier, routeIdentifier);
+		if (!route) return null;
+		await new Promise((resolve, reject) => {
+			db.run(saveCheckQuery,
+				[route.id, result.outcome, result.httpStatus, result.responseMs, result.checkedAt, result.message],
+				(error) => error ? reject(error) : resolve());
 		});
+		return getRoute(projectIdentifier, routeIdentifier);
 	}
 
 	/** Closes the database after use. */
@@ -99,7 +134,7 @@ async function openProjectStore(databasePath = path.join(__dirname, 'data', 'mon
 		});
 	}
 
-	return { listProjects, getProject, addProject, listRoutes, addRoute, close };
+	return { listProjects, getProject, addProject, listRoutes, getRoute, addRoute, saveRouteResult, close };
 }
 
 module.exports = { openProjectStore };

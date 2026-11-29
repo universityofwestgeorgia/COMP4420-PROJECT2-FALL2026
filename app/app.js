@@ -3,6 +3,7 @@ const express = require('express');
 const { openProjectStore } = require('./project-store');
 const { ProjectValidationError } = require('./project-validation');
 const { RouteValidationError } = require('./route-validation');
+const { checkRoute } = require('./route-checker');
 
 /** Creates the web routes using the supplied project store. */
 function createApp(store) {
@@ -64,6 +65,20 @@ function createApp(store) {
 			} catch (loadError) {
 				next(loadError);
 			}
+		}
+	});
+
+	app.post('/projects/:id/routes/:routeId/check', async function (req, res, next) {
+		try {
+			const project = await store.getProject(req.params.id);
+			if (!project) return res.status(404).send('Project not found.');
+			const route = await store.getRoute(project.id, req.params.routeId);
+			if (!route) return res.status(404).send('Route not found.');
+			const result = await checkRoute(project, route);
+			await store.saveRouteResult(project.id, route.id, result);
+			res.redirect(`/projects/${project.id}`);
+		} catch (error) {
+			next(error);
 		}
 	});
 
