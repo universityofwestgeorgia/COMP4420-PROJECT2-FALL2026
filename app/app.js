@@ -37,6 +37,15 @@ function createApp(store) {
 		}
 	});
 
+	app.post('/projects/:id/delete', async function (req, res, next) {
+		try {
+			if (!await store.deleteProject(req.params.id)) return res.status(404).send('Project not found.');
+			res.redirect('/');
+		} catch (error) {
+			next(error);
+		}
+	});
+
 	app.get('/projects/:id', async function (req, res, next) {
 		try {
 			const project = await store.getProject(req.params.id);
@@ -77,6 +86,17 @@ function createApp(store) {
 			const result = await checkRoute(project, route);
 			await store.saveRouteResult(project.id, route.id, result);
 			res.redirect(`/projects/${project.id}`);
+		} catch (error) {
+			next(error);
+		}
+	});
+
+	app.post('/projects/:id/routes/:routeId/delete', async function (req, res, next) {
+		try {
+			if (!await store.deleteRoute(req.params.id, req.params.routeId)) {
+				return res.status(404).send('Route not found.');
+			}
+			res.redirect(`/projects/${req.params.id}`);
 		} catch (error) {
 			next(error);
 		}

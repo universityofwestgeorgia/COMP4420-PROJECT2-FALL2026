@@ -36,7 +36,7 @@
 		<% } else { %>
 			<div class="table-responsive">
 				<table class="table table-striped">
-					<thead><tr><th>GET route</th><th>Expected status</th><th>Maximum time</th><th>Latest result</th><th>Check</th></tr></thead>
+					<thead><tr><th>GET route</th><th>Expected status</th><th>Maximum time</th><th>Latest result</th><th>Actions</th></tr></thead>
 					<tbody>
 						<% routes.forEach(function (route) { %>
 							<tr>
@@ -63,6 +63,9 @@
 								<td>
 									<form action="/projects/<%= project.id %>/routes/<%= route.id %>/check" method="post">
 										<button type="submit" class="btn btn-outline-primary btn-sm">Run check</button>
+									</form>
+									<form action="/projects/<%= project.id %>/routes/<%= route.id %>/delete" method="post" class="mt-2" onsubmit="return confirm('Delete this route and its latest result?');">
+										<button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Delete route <%= route.path %>">Delete</button>
 									</form>
 								</td>
 							</tr>

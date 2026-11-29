@@ -49,3 +49,33 @@ test('keeps projects after the database is reopened', async () => {
 		fs.rmSync(directory, { recursive: true, force: true });
 	}
 });
+
+test('deleting a project removes its routes and checks after reopening the database', async () => {
+	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'project2-delete-'));
+	const databasePath = path.join(directory, 'monitor.db');
+	let store;
+	try {
+		store = await openProjectStore(databasePath);
+		const removed = await store.addProject({ name: 'Removed', baseUrl: 'https://removed.example' });
+		const kept = await store.addProject({ name: 'Kept', baseUrl: 'https://kept.example' });
+		const route = await store.addRoute(removed.id, { path: '/health', maxResponseMs: '500' });
+		await store.saveRouteResult(removed.id, route.id, {
+			outcome: 'pass', httpStatus: 200, responseMs: 20,
+			checkedAt: '2026-11-28T12:00:00.000Z', message: 'Expected HTTP 200 received in 20 ms.'
+		});
+		assert.equal(await store.deleteProject('invalid'), false);
+		assert.equal(await store.deleteProject(removed.id), true);
+		assert.equal(await store.deleteProject(removed.id), false);
+		assert.equal(await store.getProject(kept.id) !== null, true);
+		await store.close();
+		store = await openProjectStore(databasePath);
+		assert.equal(await store.getProject(removed.id), null);
+		assert.deepEqual(await store.listRoutes(removed.id), []);
+		assert.equal(await store.getProject(kept.id) !== null, true);
+		const newProject = await store.addProject({ name: 'Reused', baseUrl: 'https://removed.example' });
+		assert.equal(newProject.baseUrl, removed.baseUrl);
+	} finally {
+		if (store) await store.close();
+		fs.rmSync(directory, { recursive: true, force: true });
+	}
+});
