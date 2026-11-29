@@ -31,9 +31,14 @@
 		<% } else { %>
 			<ul class="list-group">
 				<% projects.forEach(function (project) { %>
-					<li class="list-group-item">
-						<a href="/projects/<%= project.id %>"><%= project.name %></a>
-						<span class="text-muted ml-2"><%= project.baseUrl %></span>
+					<li class="list-group-item d-flex justify-content-between align-items-center">
+						<div>
+							<a href="/projects/<%= project.id %>"><%= project.name %></a>
+							<span class="text-muted ml-2"><%= project.baseUrl %></span>
+						</div>
+						<form action="/projects/<%= project.id %>/delete" method="post" class="mb-0" onsubmit="return confirm('Delete this project and all its routes?');">
+							<button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Delete project <%= project.name %>">Delete</button>
+						</form>
 					</li>
 				<% }); %>
 			</ul>

@@ -124,3 +124,27 @@ test('adds check storage when opening a database from the earlier project versio
 		fs.rmSync(directory, { recursive: true, force: true });
 	}
 });
+
+test('deleting a route affects only the selected project and removes its latest check', async () => {
+	const store = await openProjectStore(':memory:');
+	try {
+		const firstProject = await store.addProject({ name: 'First', baseUrl: 'https://first.example' });
+		const secondProject = await store.addProject({ name: 'Second', baseUrl: 'https://second.example' });
+		const removed = await store.addRoute(firstProject.id, { path: '/health', maxResponseMs: '500' });
+		const kept = await store.addRoute(secondProject.id, { path: '/health', maxResponseMs: '500' });
+		await store.saveRouteResult(firstProject.id, removed.id, {
+			outcome: 'pass', httpStatus: 200, responseMs: 10,
+			checkedAt: '2026-11-28T12:00:00.000Z', message: 'Expected HTTP 200 received in 10 ms.'
+		});
+		assert.equal(await store.deleteRoute(secondProject.id, removed.id), false);
+		assert.equal(await store.deleteRoute(firstProject.id, 'invalid'), false);
+		assert.equal(await store.deleteRoute(firstProject.id, removed.id), true);
+		assert.equal(await store.deleteRoute(firstProject.id, removed.id), false);
+		assert.equal(await store.getRoute(firstProject.id, removed.id), null);
+		assert.equal((await store.getRoute(secondProject.id, kept.id)).path, '/health');
+		const replacement = await store.addRoute(firstProject.id, { path: '/health', maxResponseMs: '500' });
+		assert.equal(replacement.outcome, null);
+	} finally {
+		await store.close();
+	}
+});

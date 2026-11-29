@@ -8,8 +8,8 @@ Build a small Node.js web application that checks whether selected pages and API
 
 ## Two-page flow
 
-1. **Projects page (`/`)**: list saved projects and add a project with a name and base URL. Selecting a project opens its detail page.
-2. **Project detail page (`/projects/:id`)**: list that project's routes with the latest response time, expected response time, and pass/fail status. Add a route and run its check.
+1. **Projects page (`/`)**: list saved projects, add a project with a name and base URL, or remove a project after confirmation. Selecting a project opens its detail page.
+2. **Project detail page (`/projects/:id`)**: list that project's routes with the latest response time, expected response time, and pass/fail status. Add, check, or remove a route; removal asks for confirmation.
 
 Each route is a relative path under its project's base URL, such as `/`, `/api/health`, or `/about`. The first version checks GET requests. For each route, store an expected HTTP status (default `200`) and a maximum response time in milliseconds. A check passes only when it receives the expected status within the configured time. Timeouts, network errors, wrong status codes, and slow responses are failures with a visible explanation.
 
@@ -45,3 +45,5 @@ npm start
 ```
 
 Open `http://localhost:8080`, add a project with its base URL, then add GET route paths on its detail page. Select **Run check** beside a route to record its latest HTTP status, response time, and result. A response above the configured time limit is marked slow; the request is aborted five seconds after that limit if it still has not responded. Projects, routes, and latest results are stored in `app/data/monitor.db`, which is ignored by Git.
+
+Use **Delete** beside a project or route to remove it. The browser asks for confirmation. Deleting a project also removes all its routes and check results; deleting a route removes its latest result.
