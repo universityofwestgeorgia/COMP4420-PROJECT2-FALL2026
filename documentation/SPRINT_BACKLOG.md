@@ -12,11 +12,11 @@ The deadline is **December 4, 2026, 11:59 PM**. These are short project sprints 
 | 2 — Checks | PB-04, PB-05 | Implement GET checks, timing, and timeout handling outside route handlers | 3 h | Done |
 | 2 — Checks | PB-04, PB-05 | Test successful, slow, unexpected, and unreachable responses | 2 h | Done |
 | 2 — Checks | PB-03, PB-05 | Build the project detail page and result table | 2 h | Done |
-| 3 — Finish | PB-06 | Add removal with tests | 1 h | Implementation complete; PR pending |
+| 3 — Finish | PB-06 | Add removal with tests | 1 h | Done; PR #15 merged into `dev` |
 | 3 — Finish | All MVP | Make CI run syntax/build checks and the real test suite for pushes and PRs to `dev` and `release` | 1 h | Done |
 | 3 — Finish | All MVP | Review feature PRs and final `dev` to `release` PR | 1 h | Planned |
-| 3 — Finish | All MVP | Deploy, verify all pages, capture required screenshots, and document deployment | 3 h | Planned |
-| 3 — Finish | All MVP | Record AI use, prepare the local repository ZIP without `node_modules`, and remove cloud resources after capture | 2 h | Planned |
+| 3 — Finish | All MVP | Deploy, verify all pages, capture required screenshots, and document deployment | 1 h | Done on EC2; documentation prepared for review |
+| 3 — Finish | All MVP | Record AI use, prepare the local repository ZIP without `node_modules`, and remove cloud resources after capture | 0.5 h | Planned |
 
 **Total initial estimate: 22 hours.** After each work session, update task status and remaining hours. Keep PB-07 through PB-09 out of the committed sprint scope until the MVP is complete.
 
