@@ -50,7 +50,7 @@ Use **Delete** beside a project or route to remove it. The browser asks for conf
 
 ## AWS deployment and evidence
 
-The application was deployed on an Amazon Linux 2023 EC2 instance in `us-east-2` for the class demonstration. The recorded deployment steps, verification commands, and the SQLite native dependency fix are in [the deployment guide](documentation/DEPLOYMENT.md).
+The application was deployed on an Amazon Linux 2023 EC2 instance in `us-east-2` for the class demonstration. The recorded deployment steps, verification commands, and the SQLite native dependency fix are in [the deployment guide](documentation/DEPLOYMENT.md). A brief [AI use reflection](documentation/AI_REFLECTION.md) records how Codex assisted with the project.
 
 The screenshots below show the deployed pages with the URL visible and the EC2 instance with its public address. The app was started in the SSH session for the demonstration, so the URL is available only while that process and instance are running.
 
