@@ -47,3 +47,21 @@ npm start
 Open `http://localhost:8080`, add a project with its base URL, then add GET route paths on its detail page. Select **Run check** beside a route to record its latest HTTP status, response time, and result. A response above the configured time limit is marked slow; the request is aborted five seconds after that limit if it still has not responded. Projects, routes, and latest results are stored in `app/data/monitor.db`, which is ignored by Git.
 
 Use **Delete** beside a project or route to remove it. The browser asks for confirmation. Deleting a project also removes all its routes and check results; deleting a route removes its latest result.
+
+## AWS deployment and evidence
+
+The application was deployed on an Amazon Linux 2023 EC2 instance in `us-east-2` for the class demonstration. The recorded deployment steps, verification commands, and the SQLite native dependency fix are in [the deployment guide](documentation/DEPLOYMENT.md).
+
+The screenshots below show the deployed pages with the URL visible and the EC2 instance with its public address. The app was started in the SSH session for the demonstration, so the URL is available only while that process and instance are running.
+
+### Projects page
+
+![Deployed projects page showing saved projects and the public URL](documentation/projects-page-ec2.png)
+
+### Project detail and route checks
+
+![Deployed project detail page showing successful route checks and the public URL](documentation/project-detail-checks-ec2.png)
+
+### EC2 instance
+
+![Running EC2 instance showing its public IPv4 address and DNS name](documentation/ec2-instance-details.png)
